@@ -122,3 +122,24 @@ coordinates plus 40 modes on each blade), then set wind, base motion, duration,
 step and operating conditions explicitly as for the full model. The default
 configuration does not silently replace any full-order case. Additional complete
 record checks use validate_component_rom('wind',40) and ('chy',40).
+
+## Completed verification of the 294-coordinate basis
+
+The same basis passed ten additional comparisons, each using all 14 channels
+and the full-order reference at the same integration step. The largest history
+error was 0.239765% and the largest sampled-peak error was 0.246627%. These are
+separate criteria, not a uniform pointwise error bound. Cases include the refined
+8 s synthetic-base test, 20 s uniform and measured wind, the full 599.96 s wind
+record, and ARL/CHY/TCU each with zero ambient wind and with measured wind.
+All production checks retain instantaneous sectional feedback.
+
+Eight cases complete their requested durations. With zero ambient wind, CHY
+ends at 41.186 s in both models; TCU ends at 37.603750 s in the ROM versus
+37.601875 s in the full model (three integration steps). Comparisons are restricted
+to their common saved intervals. The 0.2 rad domain guard is unchanged.
+The 63.4% reduction concerns coordinate count, not measured execution speed.
+
+The complete automated suite passed 199 tests, with no failures or incomplete
+tests. The repository audit verified 39 immutable inputs. Detailed channel errors
+and completed/partial windows are saved by analyze_modal_diagnostics.py and the
+portable evidence manifest accompanying the thesis revision.
