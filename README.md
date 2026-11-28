@@ -73,3 +73,5 @@ for the references used in each comparison.
 For a new computer, install dependencies and follow [setup and migration](docs/setup.md).
 For the November repository reorganization and recovery of previous files, see
 [repository changes](docs/repository_changes.md).
+
+La reducción por componentes transportada y su auditoría se documentan en [docs/modal_reduction_audit.md](docs/modal_reduction_audit.md). El caso se construye con `config_component_rom`; conserva el modelo seccional de cargas y no usa respuestas de referencia para construir la base.
