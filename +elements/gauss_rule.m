@@ -24,8 +24,12 @@ function [xi,weights] = gauss_rule(order)
             wb = (18-sqrt(30))/36;
             xi = [-b;-a;a;b];
             weights = [wb;wa;wa;wb];
+        case 8
+            k=(1:7).';b=k./sqrt(4*k.^2-1);
+            [V,L]=eig(diag(b,1)+diag(b,-1));[xi,index]=sort(diag(L));
+            weights=2*(V(1,index).').^2;
         otherwise
             error("elements:gauss_rule:UnsupportedOrder", ...
-                "Gauss-Legendre order %d is unsupported; use 1, 2, 3, or 4.",order);
+                "Gauss-Legendre order %d is unsupported; use 1, 2, 3, 4, or 8.",order);
     end
 end

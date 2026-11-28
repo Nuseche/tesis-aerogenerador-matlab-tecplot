@@ -24,6 +24,22 @@ if cfg.gravity.enabled
     end
     base=base+M*g;
 end
+nominalForce=base;
+ground=aero.base_motion(time,cfg);
+Gamma=kron(speye(s.ndof/6),[eye(3);zeros(3)]);Gamma=Gamma*repmat(eye(3),s.ndof/6,1);
+% Ground motion is a uniform inertial translation, distinct from elastic q.
+% Its acceleration enters inertia; its velocity enters section relative flow.
+if cfg.aeroelastic.scope=="isolated_blade"
+    R=aero.rotation(s.model.rotorAxis.direction*motion.azimuth);
+    base=base-M*Gamma*(R.'*ground.acceleration);
+else
+    base=base-M*Gamma*ground.acceleration;
+end
 op=struct('M',T.'*M*T,'D',T.'*(D*T+2*M*Td),'K',T.'*(K*T+D*Td+M*Tdd), ...
-    'baseForce',T.'*base,'T',T,'Tdot',Td,'Q',Q,'motion',motion);
+    'baseForce',T.'*base,'T',T,'Tdot',Td,'Tddot',Tdd,'Q',Q,'motion',motion, ...
+    'Mfull',M,'Dfull',D,'Kfull',K,'fullBaseForce',base,'nominalForce',nominalForce,'Gamma',Gamma,'ground',ground);
+if isfield(s,'modalBasis')
+    V=s.modalBasis;op.M=V.'*op.M*V;op.D=V.'*op.D*V;op.K=V.'*op.K*V;
+    op.baseForce=V.'*op.baseForce;op.T=op.T*V;op.Tdot=op.Tdot*V;op.Tddot=op.Tddot*V;
+end
 end

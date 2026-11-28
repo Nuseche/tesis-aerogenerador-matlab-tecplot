@@ -15,6 +15,7 @@ end
 stride=options.outputStride;keep=unique([1:stride:numel(t),numel(t)]);ns=numel(keep);
 Q=zeros(n,ns);V=Q;A=Q;F=Q;rotation=zeros(1,ns);alphaMin=rotation;alphaMax=rotation;
 [fa,report]=forceFcn(t(1),q,v,op);f=op.baseForce+fa;a=op.M\(f-op.D*v-op.K*q);
+Ffull=zeros(0,ns);if isfield(report,'fullForce'),Ffull=zeros(numel(report.fullForce),ns);Ffull(:,1)=report.fullForce;end
 Q(:,1)=q;V(:,1)=v;A(:,1)=a;F(:,1)=fa;rotation(1)=report.maxElasticRotation;
 alphaMin(1)=min(report.alphaRad);alphaMax(1)=max(report.alphaRad);cursor=2;
 maxResidual=0;cached=[];previous=[];clock=tic;
@@ -54,6 +55,7 @@ for k=1:numel(t)-1
     q=qNew;v=vNew;a=aNew;
     if cursor<=ns&&k+1==keep(cursor)
         Q(:,cursor)=q;V(:,cursor)=v;A(:,cursor)=a;F(:,cursor)=fa;
+        if ~isempty(Ffull),Ffull(:,cursor)=report.fullForce;end
         rotation(cursor)=actualRotation;alphaMin(cursor)=min(report.alphaRad);alphaMax(cursor)=max(report.alphaRad);cursor=cursor+1;
     end
 end
@@ -65,5 +67,5 @@ result=struct('t',t(keep(stored)),'q',Q(:,stored),'qd',V(:,stored),'qdd',A(:,sto
     'alphaMinRad',alphaMin(stored),'alphaMaxRad',alphaMax(stored),'elapsedSeconds',toc(clock), ...
     'aerodynamicEvaluations',evaluations,'integrationSteps',acceptedSteps, ...
     'method',"partitioned_weak_predictor_Newmark",'subiterations',0, ...
-    'unconditionalCoupledStabilityClaimed',false,'loadState',"second_order_displacement_first_order_velocity_predictor");
+    'fullAerodynamicForce',Ffull(:,stored),'unconditionalCoupledStabilityClaimed',false,'loadState',"second_order_displacement_first_order_velocity_predictor");
 end

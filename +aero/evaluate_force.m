@@ -6,5 +6,6 @@ if system.cfg.aeroelastic.scope=="turbine"
     v=op.Q.'*(v-op.motion.omega*system.W*u);u=op.Q.'*u;
 end
 [force,report]=aero.section_loads(sections,data,u,v,time,op.motion,system.cfg);
-f=op.T.'*(op.Q*force);report.projectedPower=f.'*qd;
+report.fullForce=op.Q*force;
+f=op.T.'*report.fullForce;report.projectedPower=f.'*qd;
 end

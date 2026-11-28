@@ -1,7 +1,9 @@
 function md=build_isolated_blade(cfg,data)
 %BUILD_ISOLATED_BLADE Straight rotating cantilever with inherited MHT sections.
 % Maza's isolated case removes precone/pretilt; root radius is prescribed.
-source=io.load_model_data(cfg);raw=source.geometry;ids=21:56;
+source=io.load_model_data(cfg);
+if isfield(cfg.aeroelastic,'propertyFactors'),[source,cfg]=sensitivity.apply_parameters(source,cfg,cfg.aeroelastic.propertyFactors);end
+raw=source.geometry;ids=21:56;
 lengths=vecnorm(diff(raw.coordinates(ids,:),1,1),2,2);lengths=100*lengths/sum(lengths);
 s=[0;cumsum(lengths)];n=numel(s);xyz=[zeros(n,2),cfg.aeroelastic.rootRadius+s];
 md.mesh.nodes=struct('id',(1:n).','xyz',xyz);

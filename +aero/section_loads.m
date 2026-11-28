@@ -17,6 +17,9 @@ for k=1:n
     velocity(k,:)=(W*r+v(k,1:3).'+cross(J(:,:,k)*v(k,4:6).',offset(k,:).')).';
     positions(k,:)=(sections.axisPoint+Q*r).';
 end
+ground=aero.base_motion(time,cfg);
+positions=positions+ground.displacement.';
+velocity=velocity+ground.velocity.'*Q;
 wind=a.windVelocity;if isa(wind,'function_handle'),wind=wind(time,positions);end
 if isvector(wind)&&numel(wind)==3,wind=repmat(reshape(wind,1,3),n,1);end
 if ~isequal(size(wind),[n 3])||any(~isfinite(wind),'all'),error('aero:Wind','Wind must be a finite 3-vector or N-by-3 array.');end

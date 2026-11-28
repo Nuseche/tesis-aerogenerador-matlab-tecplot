@@ -20,7 +20,9 @@ end
 data=aero.load_snl100();
 if a.scope=="isolated_blade",md=aero.build_isolated_blade(cfg,data);
 else
-    md=model.build_model(io.load_model_data(cfg),cfg);
+    source=io.load_model_data(cfg);
+    if isfield(a,'propertyFactors'),[source,cfg]=sensitivity.apply_parameters(source,cfg,a.propertyFactors);end
+    md=model.build_model(source,cfg);
     % Pitch the inherited material frames together with the aerodynamic chord.
     for e=find(md.mesh.elements.blade>0).'
         ni=md.mesh.elements.nodeI(e);nj=md.mesh.elements.nodeJ(e);x=md.mesh.nodes.xyz(ni,:);
@@ -30,6 +32,14 @@ else
     end
 end
 system=aero.prepare_structure(md,cfg);sections=aero.prepare_sections(md,cfg,data);
+basisTime=tic;
+if isfield(a,'modalOrder')&&a.modalOrder>0
+    rng(20261128,'twister');
+    M0=system.T.'*system.M*system.T;K0=system.T.'*system.Ke*system.T;
+    [V,L]=eigs(K0,M0,a.modalOrder,'smallestabs');[~,ix]=sort(diag(L));V=V(:,ix);
+    V=V/chol(V.'*M0*V);system.modalBasis=V;
+end
+basisSeconds=toc(basisTime);
 operatorFcn=@(t) aero.structural_operators(system,t);
 forceFcn=@(t,q,v,op) aero.evaluate_force(system,sections,data,t,q,v,op);
 steps=round(a.duration/a.dt);
@@ -37,7 +47,9 @@ if abs(steps*a.dt-a.duration)>1e-9,error('aero:TimeGrid','duration must be an in
 time=(0:steps).'*a.dt;
 rotationDofs=reshape(md.dofs.node(:,4:6).',[],1);
 a.rotationMap=system.T(rotationDofs,:);
+if isfield(system,'modalBasis'),a.rotationMap=a.rotationMap*system.modalBasis;end
 result=dynamics.weak_coupling_integrate(operatorFcn,forceFcn,time,a);
+result.basisSeconds=basisSeconds;
 result.configuration=cfg;result.sourceProvenance=data.provenance;result.structuralNodeCount=numel(md.mesh.nodes.id);
 result.structuralScope=a.structuralScope;result.feedback=a.feedback;
 result.operatorPolicy="time_varying_prescribed_rotation_and_constraint_derivatives";
@@ -46,7 +58,7 @@ result.tipWindDisplacement=zeros(numel(result.t),1);
 if a.scope=="isolated_blade",tip=size(md.mesh.nodes.xyz,1);else,tip=56;end
 for k=1:numel(result.t)
     if a.scope=="isolated_blade"
-        motion=aero.rotor_motion(result.t(k),cfg);u=system.T*result.q(:,k);
+        motion=aero.rotor_motion(result.t(k),cfg);o=operatorFcn(result.t(k));u=o.T*result.q(:,k);
         R=aero.rotation(md.rotorAxis.direction*motion.azimuth);
     else
         op=operatorFcn(result.t(k));u=op.T*result.q(:,k);R=eye(3);
@@ -55,6 +67,7 @@ for k=1:numel(result.t)
     x=R*u(md.dofs.node(tip,1:3));result.tipWindDisplacement(k)=x(1);
 end
 result.summary=aero.response_summary(result);
+if a.scope=="turbine",result.channels=aero.recover_channels(result,system);end
 if a.saveResults
     run=io.create_run_folder(cfg);result.runFolder=run.folder;
     save(fullfile(run.folder,'aeroelastic_results.mat'),'result','-v7.3');
