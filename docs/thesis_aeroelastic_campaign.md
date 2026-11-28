@@ -15,8 +15,11 @@ From the repository root in MATLAB R2026a:
     run_thesis_campaign('environment');
     run_convergence_study('runs/thesis_20261128/isolated');
     run_thesis_isolated_conditions;
+    assess_aerodynamic_time_scale('runs/thesis_20261128/isolated');
 
-Then run `python studies/aeroelastic/analyze_thesis_campaign.py`.
+After the follow-up checks listed below, run
+`python studies/aeroelastic/analyze_thesis_campaign.py` and
+`python studies/aeroelastic/make_thesis_workflow.py`.
 Histories and configuration-bearing MAT files are in `runs/thesis_20261128`.
 The drivers reuse named files to resume a campaign. Use a new output directory
 when changing the model or protocol.

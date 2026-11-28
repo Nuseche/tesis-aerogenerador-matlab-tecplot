@@ -170,3 +170,32 @@ if len(best)==6 and (RUN/'wind_dt_0.005.csv').exists():
         axs[row,0].set_ylabel(rec+'\n'+r'$q_H$ [m]');axs[row,1].set_ylabel(r'$M_H$ [MN m]')
     fig.legend(*axs[0,0].get_legend_handles_labels(),loc='lower center',bbox_to_anchor=(.5,1),ncol=3,fontsize=9)
     fig.tight_layout();fig.savefig(OUT/'registros_acoplados.pdf');plt.close(fig)
+
+# Selected environmental reference cases and acceptance metrics.
+import h5py
+specs=[
+ ('Viento','wind_dt_0.0025','wind_refined'),
+ ('ARL, aire en reposo','seismic_ARL360_d32','seismic_ARL360_d32'),
+ ('ARL, viento y sismo','combined_ARL360_d32','combined_ARL360_d32'),
+ ('CHY, aire en reposo','seismic_CHY023-W_d8','seismic_CHY023-W'),
+ ('CHY, viento y sismo','combined_CHY023-W_d4','combined_CHY023-W_d4'),
+ ('TCU, aire en reposo','seismic_TCU052-N_d8','seismic_TCU052-N'),
+ ('TCU, viento y sismo','combined_TCU052-N_d8','combined_TCU052-N')]
+summary=[]
+for label,name,metric in specs:
+ a=np.genfromtxt(RUN/(name+'.csv'),delimiter=',',names=True)
+ with h5py.File(RUN/(name+'.mat')) as f:
+  scalar=lambda key:float(f['r/'+key][0,0])
+  duration=scalar('configuration/aeroelastic/duration');dt=scalar('configuration/aeroelastic/dt')
+  end=scalar('lastAcceptedTime');rot=scalar('maximumAcceptedRotation')
+ status='Completa' if abs(end-duration)<1e-8 else 'Parcial'
+ h=np.hypot(a['hub_x_m'],a['hub_y_m']);acc=np.hypot(a['nacelle_ax_mps2'],a['nacelle_ay_mps2']);mom=np.hypot(a['base_Mx_Nm'],a['base_My_Nm'])
+ peak=[max(h),max(acc),max(mom)/1e6]
+ v=metrics['environment_time'][metric]
+ eh=max(x['eH_pct'] for x in v['channels'].values());ep=max(x['eP_pct'] for x in v['channels'].values())
+ assert eh<1 and ep<1,(name,eh,ep)
+ summary.append(dict(case=label,file=name,dt_s=dt,duration_s=duration,last_accepted_s=end,status=status,
+                     peak_hub_H_m=peak[0],peak_nacelle_aH_mps2=peak[1],peak_base_MH_MNm=peak[2],
+                     maximum_elastic_rotation_rad=rot,maximum_eH_percent=eh,maximum_eP_percent=ep))
+with (RUN/'report/environment_selected.csv').open('w') as f:
+ w=csv.DictWriter(f,fieldnames=summary[0]);w.writeheader();w.writerows(summary)
