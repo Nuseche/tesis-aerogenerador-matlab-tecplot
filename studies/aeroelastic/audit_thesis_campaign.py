@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import sys
 import h5py
+from scipy.io import whosmat
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -28,6 +29,9 @@ def sha(path):
 rows = []
 artifacts = []
 for path in sorted([*RUN.glob('*.mat'), *(RUN/'isolated').glob('*.mat')]):
+    if not h5py.is_hdf5(path):
+        assert 'r' not in [name for name, _, _ in whosmat(path)], path
+        continue
     with h5py.File(path) as f:
         if 'r' not in f:
             continue
