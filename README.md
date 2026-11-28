@@ -61,13 +61,13 @@ assumptions, and numerical choices. See [code style](docs/code_style.md) and
 [mechanical conventions](docs/conventions.md).
 
 The numerical model uses linear perturbations about the selected state.
-The existing seismic transients use local operators at frozen azimuth. The
+The historical structural seismic driver uses local operators at frozen azimuth. The
 [new aeroelastic driver](docs/aeroelasticity.md) updates velocity triangles, loads,
-rotor motion and constraints at each step. Its Maza operating-condition comparison
+rotor motion and constraints at each step. The [current thesis campaign](docs/thesis_aeroelastic_campaign.md) integrates wind and seismic base motion jointly, including ground velocity in the aerodynamic relative flow. Its Maza operating-condition comparison
 separates numerical consistency from differences between physical models.
 The [convergence and rotor-order study](docs/rotor_orders.md) checks growing
 torsion, 1P/3P/6P excitation, and hub/support receptances with periodic verification.
-Prescribed hub thrust in the older studies is not coupled aerodynamics. See [verification and scope](docs/verification.md)
+Older prescribed-thrust studies are archival controls and are excluded from the current thesis response campaign. See [verification and scope](docs/verification.md)
 for the references used in each comparison.
 
 For a new computer, install dependencies and follow [setup and migration](docs/setup.md).
