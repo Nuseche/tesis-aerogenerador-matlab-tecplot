@@ -63,12 +63,13 @@ with (DEST/'trajectory_audit.csv').open('w') as f:
 
 # Merge completed selection summaries; no numerical re-execution.
 path=RUN/'environment_CHY023-W_summary.csv'
-with path.open() as f:
-    reader=csv.DictReader(f); fields=reader.fieldnames; table={r['case_name']:r for r in reader}
-with (RUN/'chy_resolution_summary.csv').open() as f:
-    table.update({r['case_name']:r for r in csv.DictReader(f)})
-with path.open('w') as f:
-    w=csv.DictWriter(f,fieldnames=fields);w.writeheader();w.writerows(table.values())
+if path.exists() and (RUN/'chy_resolution_summary.csv').exists():
+    with path.open() as f:
+        reader=csv.DictReader(f); fields=reader.fieldnames; table={r['case_name']:r for r in reader}
+    with (RUN/'chy_resolution_summary.csv').open() as f:
+        table.update({r['case_name']:r for r in csv.DictReader(f)})
+    with path.open('w') as f:
+        w=csv.DictWriter(f,fieldnames=fields);w.writeheader();w.writerows(table.values())
 
 small=[*RUN.glob('*summary.csv'),*(RUN/'isolated').glob('*.csv'),
        RUN/'report/metrics.json',RUN/'report/sensitivities.csv',
