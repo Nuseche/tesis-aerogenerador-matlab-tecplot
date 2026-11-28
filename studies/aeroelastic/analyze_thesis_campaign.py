@@ -2,6 +2,7 @@
 from pathlib import Path
 import csv
 import json
+import argparse
 import numpy as np
 import matplotlib
 matplotlib.use('Agg')
@@ -9,8 +10,11 @@ import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parents[2]
 RUN = ROOT / 'runs/thesis_20261128'
-OUT = RUN / 'report'
-OUT.mkdir(exist_ok=True)
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--output', type=Path, default=RUN / 'report',
+                    help='Report destination; trajectories are only read.')
+OUT = parser.parse_args().output
+OUT.mkdir(parents=True, exist_ok=True)
 plt.rcParams.update({'font.family': 'serif', 'font.size': 10, 'axes.spines.top': False,
                      'axes.spines.right': False, 'pdf.fonttype': 42, 'savefig.bbox': 'tight'})
 
@@ -197,5 +201,5 @@ for label,name,metric in specs:
  summary.append(dict(case=label,file=name,dt_s=dt,duration_s=duration,last_accepted_s=end,status=status,
                      peak_hub_H_m=peak[0],peak_nacelle_aH_mps2=peak[1],peak_base_MH_MNm=peak[2],
                      maximum_elastic_rotation_rad=rot,maximum_eH_percent=eh,maximum_eP_percent=ep))
-with (RUN/'report/environment_selected.csv').open('w') as f:
+with (OUT/'environment_selected.csv').open('w') as f:
  w=csv.DictWriter(f,fieldnames=summary[0]);w.writeheader();w.writerows(summary)

@@ -1,4 +1,4 @@
-function study = run_mesh_refinement()
+function study = run_mesh_refinement(folder)
 %RUN_MESH_REFINEMENT Refine only the existing piecewise beam model.
 % No sectional/geometric interpolation is invented. Every original member
 % is split into equal collinear members with the same section and frame.
@@ -6,7 +6,9 @@ function study = run_mesh_refinement()
 % nodes, masses, MPCs and the explicitly uncalibrated drivetrain operator.
 root = fileparts(fileparts(mfilename('fullpath')));
 addpath(root,fullfile(root,'cases'));
-folder = fullfile(root,'runs','run_20260914_mecom_mesh_refinement');
+if nargin<1
+    folder = fullfile(root,'runs','run_20260914_mecom_mesh_refinement');
+end
 if isfolder(folder)
     error('mecom:ExistingRun','Refusing to overwrite %s.',folder);
 end

@@ -180,3 +180,24 @@ Euler terms, feedback sensitivity, time-dependent constraints and the corrected
 state's rotation guard. A damped oscillator with state-dependent exchanged loads
 provides an independent time-refinement check. Both isolated and complete-turbine
 paths are exercised. Input hashes are checked by `tools/check_repository.py`.
+
+## Rechecking the unified thesis results
+
+The result-source audit verifies the two archived campaign manifests without
+changing their trajectories or original provenance:
+
+```sh
+python studies/aeroelastic/audit_thesis_result_sources.py --thesis /path/to/overleaf-tesis --output /path/to/review
+python studies/aeroelastic/analyze_thesis_campaign.py --output /path/to/review/aero_metrics
+python studies/aeroelastic/analyze_modal_diagnostics.py --output /path/to/review/rom_metrics
+```
+
+The audit distinguishes four force-replay diagnostics from motion-feedback
+trajectories. The replay source is itself a coupled trajectory. These diagnostics
+do not supply prescribed loads to the production wind or seismic cases.
+`run_mesh_refinement('/path/to/new_mesh_run')` repeats the four stationary
+structural meshes in a new folder and refuses to overwrite an existing run.
+The result review reproduced all four archived frequency columns and the
+response, sensitivity and ROM metrics. This is a provenance and postprocessing
+check, plus repeated stationary eigenproblems; it is not a new execution of all
+99 saved transients.

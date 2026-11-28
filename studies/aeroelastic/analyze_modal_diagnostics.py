@@ -1,8 +1,13 @@
 """Compare modal diagnostics on identical saved time grids, without phase alignment."""
 from pathlib import Path
-import csv,json
+import argparse,csv,json
 import numpy as np
 ROOT=Path(__file__).resolve().parents[2]; RUN=ROOT/'runs/rom_audit_20261128'; OLD=ROOT/'runs/thesis_20261128'
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--output',type=Path,default=RUN,
+                    help='Metric destination; saved trajectories are only read.')
+OUT=parser.parse_args().output
+OUT.mkdir(parents=True,exist_ok=True)
 def read(p):return np.genfromtxt(p,delimiter=',',names=True)
 def channels(a):
  d={key:a[key] for key in a.dtype.names if key!='time_s'}
@@ -23,7 +28,7 @@ if (RUN/'complete_804.csv').exists():results['complete_804']=compare(read(RUN/'c
 for m in [96,192]:
  p=RUN/f'fixed_{m}_fine.csv'
  if p.exists():results[f'fixed_{m}_time']=compare(read(OLD/f'rom_{m}.csv'),read(p))
-(RUN/'metrics.json').write_text(json.dumps(results,indent=2)+'\n')
+(OUT/'metrics.json').write_text(json.dumps(results,indent=2)+'\n')
 keys=['hub_H','tip1_x_m','nacelle_aH','base_MH','tip1_rotation_rad','nodal_aero_force_norm_N','nodal_aero_moment_norm_Nm']
 for name,v in results.items():
  c=v['channels'];print(name, 'max history/peak original seven:', round(max(c[k]['history_percent'] for k in keys),6),round(max(c[k]['peak_percent'] for k in keys),6),'all channels:',round(max(x['history_percent'] for x in c.values()),6),round(max(x['peak_percent'] for x in c.values()),6))
@@ -36,5 +41,5 @@ for p in sorted(RUN.glob('validation_*.csv')):
  value['maximum_history_percent']=max(x['history_percent'] for x in value['channels'].values())
  value['maximum_peak_percent']=max(x['peak_percent'] for x in value['channels'].values())
  validation[p.stem]=value
-(RUN/'validation_metrics.json').write_text(json.dumps(validation,indent=2)+'\n')
+(OUT/'validation_metrics.json').write_text(json.dumps(validation,indent=2)+'\n')
 for name,v in validation.items():print(name, 'ALL history/peak',round(v['maximum_history_percent'],6),round(v['maximum_peak_percent'],6))
