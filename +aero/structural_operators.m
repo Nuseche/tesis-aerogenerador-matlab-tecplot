@@ -1,5 +1,7 @@
-function op=structural_operators(system,time)
+function op=structural_operators(system,time,needFull)
 %STRUCTURAL_OPERATORS LTV projection including exact derivatives of root constraints.
+if nargin<3,needFull=false;end
+if isfield(system,'reducedCache'),op=aero.cached_modal_operators(system,time,needFull);return,end
 s=system;cfg=s.cfg;motion=aero.rotor_motion(time,cfg);w=motion.omega;alpha=motion.alpha;
 Kc=s.Kr+w*w*(s.Kspin+s.Kg)+alpha*s.A;Dc=s.Cr+w*s.G;
 if cfg.aeroelastic.scope=="isolated_blade"
@@ -39,7 +41,18 @@ op=struct('M',T.'*M*T,'D',T.'*(D*T+2*M*Td),'K',T.'*(K*T+D*Td+M*Tdd), ...
     'baseForce',T.'*base,'T',T,'Tdot',Td,'Tddot',Tdd,'Q',Q,'motion',motion, ...
     'Mfull',M,'Dfull',D,'Kfull',K,'fullBaseForce',base,'nominalForce',nominalForce,'Gamma',Gamma,'ground',ground);
 if isfield(s,'modalBasis')
-    V=s.modalBasis;op.M=V.'*op.M*V;op.D=V.'*op.D*V;op.K=V.'*op.K*V;
-    op.baseForce=V.'*op.baseForce;op.T=op.T*V;op.Tdot=op.Tdot*V;op.Tddot=op.Tddot*V;
+    B=s.modalBasis;Bd=zeros(size(B));Bdd=Bd;
+    if isfield(s,'modalFrame')&&s.modalFrame=="corotating"
+        ids=s.independentFullDofs;P=Q(ids,ids);Wi=s.W(ids,ids);
+        B=P*B;Bd=w*Wi*B;Bdd=(alpha*Wi+w*w*(Wi*Wi))*B;
+    end
+    % z=B(t)*eta: transport must enter both dynamics and physical recovery.
+    Mr=op.M;Dr=op.D;Kr=op.K;Tr=op.T;Tdr=op.Tdot;Tddr=op.Tddot;
+    op.M=B.'*Mr*B;op.D=B.'*(Dr*B+2*Mr*Bd);
+    op.K=B.'*(Kr*B+Dr*Bd+Mr*Bdd);op.baseForce=B.'*op.baseForce;
+    op.T=Tr*B;op.Tdot=Tdr*B+Tr*Bd;
+    op.Tddot=Tddr*B+2*Tdr*Bd+Tr*Bdd;
 end
+rotationRows=reshape(s.model.dofs.node(:,4:6).',[],1);
+op.rotationMap=op.T(rotationRows,:);
 end

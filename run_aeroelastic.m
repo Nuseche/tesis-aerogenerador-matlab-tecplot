@@ -33,12 +33,7 @@ else
 end
 system=aero.prepare_structure(md,cfg);sections=aero.prepare_sections(md,cfg,data);
 basisTime=tic;
-if isfield(a,'modalOrder')&&a.modalOrder>0
-    rng(20261128,'twister');
-    M0=system.T.'*system.M*system.T;K0=system.T.'*system.Ke*system.T;
-    [V,L]=eigs(K0,M0,a.modalOrder,'smallestabs');[~,ix]=sort(diag(L));V=V(:,ix);
-    V=V/chol(V.'*M0*V);system.modalBasis=V;
-end
+[system,basisInfo]=aero.prepare_reduction(system,a);
 basisSeconds=toc(basisTime);
 operatorFcn=@(t) aero.structural_operators(system,t);
 forceFcn=@(t,q,v,op) aero.evaluate_force(system,sections,data,t,q,v,op);
@@ -49,7 +44,7 @@ rotationDofs=reshape(md.dofs.node(:,4:6).',[],1);
 a.rotationMap=system.T(rotationDofs,:);
 if isfield(system,'modalBasis'),a.rotationMap=a.rotationMap*system.modalBasis;end
 result=dynamics.weak_coupling_integrate(operatorFcn,forceFcn,time,a);
-result.basisSeconds=basisSeconds;
+result.basisSeconds=basisSeconds;result.reductionInfo=basisInfo;
 result.configuration=cfg;result.sourceProvenance=data.provenance;result.structuralNodeCount=numel(md.mesh.nodes.id);
 result.structuralScope=a.structuralScope;result.feedback=a.feedback;
 result.operatorPolicy="time_varying_prescribed_rotation_and_constraint_derivatives";

@@ -38,7 +38,9 @@ for k=1:numel(t)-1
     relative=norm(residual)/max(norm(f)+norm(op.M*aNew)+norm(op.D*vNew)+norm(op.K*qNew),eps);
     maxResidual=max(maxResidual,relative);
     actualRotation=report.maxElasticRotation;
-    if isfield(options,'rotationMap')
+    if isfield(op,'rotationMap')
+        actualRotation=max(actualRotation,max(vecnorm(reshape(op.rotationMap*qNew,3,[]),2,1)));
+    elseif isfield(options,'rotationMap')
         actualRotation=max(actualRotation,max(vecnorm(reshape(options.rotationMap*qNew,3,[]),2,1)));
     end
     if any(~isfinite([qNew;vNew;aNew]))

@@ -8,7 +8,7 @@ nac=md.dofs.node(find(md.mesh.nodes.id==129,1),:);
 tip=md.dofs.node(find(md.mesh.nodes.id==56,1),:);
 base=md.dofs.node(find(md.mesh.nodes.id==1,1),:);
 for k=1:nt
-    op=aero.structural_operators(system,result.t(k));
+    op=aero.structural_operators(system,result.t(k),true);
     q=op.T*result.q(:,k);
     v=op.T*result.qd(:,k)+op.Tdot*result.q(:,k);
     acc=op.T*result.qdd(:,k)+2*op.Tdot*result.qd(:,k)+op.Tddot*result.q(:,k);
