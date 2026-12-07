@@ -140,7 +140,7 @@ if (RUN/'isolated/temporal_convergence.csv').exists():
                              ('aerodynamic_force','Fuerzas','^'),('aerodynamic_moment','Momentos','d')]:
         a=conv[(conv['channel']==key)&(conv['relative_L2']>0)]
         axs[1].loglog(a['dt_s'],100*a['relative_L2'],marker+'-',color='black',lw=.8,ms=4,label=label)
-    axs[1].axhline(1,color='.5',ls='--',lw=.7);axs[1].set_xlabel(r'Paso $\Delta t$ [s]');axs[1].set_ylabel(r'Diferencia de historia [%]')
+    axs[1].axhline(1,color='.5',ls='--',lw=.7);axs[1].set_xlabel(r'Paso $\Delta t$ [s]');axs[1].set_ylabel(r'Diferencia temporal [%]')
     from matplotlib.ticker import NullLocator
     axs[1].set_xticks([.00015625,.0003125,.000625],['1.5625','3.125','6.25'])
     axs[1].xaxis.set_minor_locator(NullLocator());axs[1].set_xlabel(r'Paso $\Delta t$ [$10^{-4}$ s]')

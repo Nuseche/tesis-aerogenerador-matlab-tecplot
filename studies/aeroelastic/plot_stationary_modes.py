@@ -80,7 +80,7 @@ descriptions = [
 ]
 for kind, omega_key, period_key, caption in [
     ('full', 'omegaFull', 'periodFull', 'Sistema completo: primeras doce frecuencias naturales y formas del rotor detenido.'),
-    ('rom', 'omegaROM', 'periodROM', 'ROM de 294 coordenadas: primeras doce frecuencias naturales y formas reconstruidas del rotor detenido.'),
+    ('rom', 'omegaROM', 'periodROM', 'ROM de 294 grados de libertad: primeras doce frecuencias naturales y formas reconstruidas del rotor detenido.'),
 ]:
     lines = [r'\begin{table}[!htbp]\centering\small',
         r'\caption{'+caption+r'}\label{tab:modos-'+kind+'}',
